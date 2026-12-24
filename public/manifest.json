@@ -2,17 +2,32 @@
   "name": "छत्तीसगढ़ न्यूज़ एक्सप्रेस",
   "short_name": "CG न्यूज़",
   "description": "छत्तीसगढ़ की ताज़ा, सरल और निष्पक्ष ख़बरें एक साफ़ इंडेक्स में।",
+  "id": "/",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#fcfcfc",
   "theme_color": "#0f172a",
   "lang": "hi",
   "icons": [
     {
-      "src": "/images/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "src": "/images/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/images/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/images/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

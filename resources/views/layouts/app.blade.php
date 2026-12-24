@@ -28,8 +28,12 @@
 
     <!-- PWA -->
     <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="/images/icon-192.png">
     <link rel="icon" type="image/svg+xml" href="/images/icon.svg">
-    <link rel="apple-touch-icon" href="/images/icon.svg">
+    <link rel="apple-touch-icon" sizes="192x192" href="/images/icon-192.png">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="CG न्यूज़">
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -102,6 +106,14 @@
                 @else
                     <a href="{{ route('login') }}" class="di-pill-btn">लॉगिन</a>
                 @endauth
+
+                <button type="button" id="installPwaBtn" class="di-icon-btn" aria-label="ऐप इंस्टॉल करें" title="ऐप इंस्टॉल करें">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                </button>
 
                 <button type="button" id="themeToggleBtn" class="di-icon-btn" aria-label="डार्क/लाइट मोड बदलें" title="डार्क/लाइट मोड बदलें">
                     <svg class="di-sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -231,6 +243,17 @@
                 </div>
             </div>
             <div class="di-modal-body" id="savedModalBody"></div>
+        </div>
+    </div>
+
+    <!-- PWA Install Guide Modal (fallback for iOS / HTTP / browsers without native prompt) -->
+    <div id="pwaModalOverlay" class="di-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="pwaModalTitle">
+        <div class="di-modal" style="max-width: 420px;">
+            <div class="di-modal-header">
+                <h2 id="pwaModalTitle" style="margin: 0; font-size: 16px; font-weight: 800; color: var(--di-text);">ऐप इंस्टॉल करें</h2>
+                <button type="button" id="pwaCloseBtn" class="di-icon-btn" style="width: 32px; height: 32px;" aria-label="बंद करें">×</button>
+            </div>
+            <div class="di-modal-body" id="pwaModalBody" style="font-size: 13.5px; color: var(--di-text); line-height: 1.7;"></div>
         </div>
     </div>
 
@@ -451,6 +474,60 @@
         });
 
         syncSavedUI();
+
+        // PWA Install button + fallback instructions
+        let deferredInstallPrompt = null;
+        const installBtn = document.getElementById('installPwaBtn');
+        const pwaOverlay = document.getElementById('pwaModalOverlay');
+        const pwaBody = document.getElementById('pwaModalBody');
+        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+        if (isStandalone && installBtn) {
+            installBtn.style.display = 'none';
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            if (installBtn && !isStandalone) {
+                installBtn.style.display = 'inline-flex';
+            }
+        });
+
+        window.addEventListener('appinstalled', () => {
+            deferredInstallPrompt = null;
+            if (installBtn) installBtn.style.display = 'none';
+            showToast('ऐप इंस्टॉल हो गया');
+        });
+
+        if (installBtn) {
+            installBtn.addEventListener('click', async () => {
+                if (deferredInstallPrompt) {
+                    deferredInstallPrompt.prompt();
+                    try {
+                        await deferredInstallPrompt.userChoice;
+                    } catch {}
+                    deferredInstallPrompt = null;
+                    return;
+                }
+
+                // Fallback guide for iOS Safari / browsers without automatic prompt
+                const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+                if (pwaBody) {
+                    if (isIos) {
+                        pwaBody.innerHTML = '<p style="margin: 0 0 8px;"><strong>iPhone / iPad पर इंस्टॉल करने के लिए:</strong></p><ol style="margin: 0; padding-left: 20px;"><li>Safari में नीचे <strong>Share</strong> बटन दबाएं।</li><li><strong>Add to Home Screen</strong> चुनें।</li><li>ऊपर दाईं ओर <strong>Add</strong> दबाएं।</li></ol>';
+                    } else {
+                        pwaBody.innerHTML = '<p style="margin: 0 0 8px;"><strong>Android / Chrome पर इंस्टॉल करने के लिए:</strong></p><ol style="margin: 0; padding-left: 20px;"><li>ब्राउज़र के ऊपर दाईं ओर <strong>⋮ (मेनू)</strong> दबाएं।</li><li><strong>Install app</strong> या <strong>Add to Home screen</strong> चुनें।</li></ol><p style="margin: 10px 0 0; font-size: 12px; color: var(--di-muted);">नोट: ऑटोमैटिक इंस्टॉल पॉपअप के लिए साइट को <strong>HTTPS</strong> पर चलाएं।</p>';
+                    }
+                }
+                pwaOverlay?.classList.add('is-open');
+            });
+        }
+
+        document.getElementById('pwaCloseBtn')?.addEventListener('click', () => pwaOverlay?.classList.remove('is-open'));
+        pwaOverlay?.addEventListener('click', (e) => {
+            if (e.target === pwaOverlay) pwaOverlay.classList.remove('is-open');
+        });
     </script>
 </body>
 

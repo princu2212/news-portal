@@ -1,8 +1,9 @@
-const CACHE_NAME = 'cgnews-v1';
+const CACHE_NAME = 'cgnews-v2';
 const STATIC_ASSETS = [
     '/manifest.json',
     '/images/default-news.svg',
-    '/images/icon.svg'
+    '/images/icon-192.png',
+    '/images/icon-512.png'
 ];
 
 self.addEventListener('install', (event) => {
