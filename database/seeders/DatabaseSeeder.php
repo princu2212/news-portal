@@ -27,6 +27,11 @@ class DatabaseSeeder extends Seeder
         // 2. Seed News Categories (Private Media style)
         $categories = [
             [
+                'name' => 'छत्तीसगढ़',
+                'slug' => 'chhattisgarh',
+                'color' => '#F59E0B'
+            ],
+            [
                 'name' => 'राजनीति',
                 'slug' => 'politics',
                 'color' => '#E1261C'
@@ -66,11 +71,6 @@ class DatabaseSeeder extends Seeder
                 'slug' => 'world',
                 'color' => '#10B981'
             ],
-            [
-                'name' => 'छत्तीसगढ़',
-                'slug' => 'chhattisgarh',
-                'color' => '#F59E0B'
-            ]
         ];
 
         $categoryModels = [];
