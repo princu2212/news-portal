@@ -922,3 +922,155 @@ html.dark .di-moon-icon {
         padding: 0;
     }
 }
+
+/* =========================================================
+   Minimal Admin Panel Styles
+   ========================================================= */
+.di-admin-card {
+    background: var(--di-panel);
+    border: 1px solid var(--di-border);
+    border-radius: 10px;
+    padding: 20px;
+}
+
+.di-admin-label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--di-text);
+    margin-bottom: 6px;
+}
+
+.di-admin-input,
+.di-admin-select,
+.di-admin-textarea {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--di-border);
+    border-radius: 8px;
+    background: var(--di-bg);
+    color: var(--di-text);
+    font-family: inherit;
+    font-size: 13.5px;
+    line-height: 1.55;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.di-admin-input::placeholder,
+.di-admin-textarea::placeholder {
+    color: var(--di-soft);
+}
+
+.di-admin-input:focus,
+.di-admin-select:focus,
+.di-admin-textarea:focus {
+    border-color: var(--di-focus);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--di-focus) 14%, transparent);
+    background: var(--di-panel);
+}
+
+.di-admin-stat {
+    background: var(--di-panel);
+    border: 1px solid var(--di-border);
+    border-radius: 10px;
+    padding: 14px 16px;
+}
+
+.di-admin-stat-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--di-muted);
+}
+
+.di-admin-stat-value {
+    margin-top: 4px;
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--di-text);
+    font-variant-numeric: tabular-nums;
+}
+
+.di-admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.di-admin-table th {
+    text-align: left;
+    padding: 10px 14px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--di-muted);
+    border-bottom: 1px solid var(--di-border);
+    background: var(--di-slate-soft);
+    white-space: nowrap;
+}
+
+.di-admin-table td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--di-border);
+    vertical-align: middle;
+}
+
+.di-admin-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.di-admin-table tbody tr:hover {
+    background: var(--di-slate-soft);
+}
+
+.di-admin-alert {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--di-border);
+    background: var(--di-panel);
+    font-size: 13px;
+    margin-bottom: 18px;
+}
+
+.di-admin-alert-success {
+    border-color: color-mix(in srgb, var(--di-green) 35%, var(--di-border));
+    color: var(--di-green);
+}
+
+.di-admin-alert-error {
+    border-color: rgba(220, 38, 38, 0.35);
+    color: #dc2626;
+}
+
+html.dark .di-admin-alert-error {
+    color: #f87171;
+}
+
+.di-btn-danger:hover {
+    border-color: #dc2626;
+    color: #dc2626;
+}
+
+.di-admin-nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.di-admin-pill-active {
+    background: var(--di-text);
+    color: var(--di-bg);
+    border-color: var(--di-text);
+}
+
+.di-admin-pill-active:hover {
+    background: var(--di-text);
+    color: var(--di-bg);
+    opacity: 0.9;
+}
