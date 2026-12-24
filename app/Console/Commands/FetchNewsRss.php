@@ -438,36 +438,51 @@ class FetchNewsRss extends Command
      */
     private function extractImageUrl($item, $namespaces)
     {
+        $url = null;
+
         // Check standard enclosure
         if (isset($item->enclosure) && isset($item->enclosure['url'])) {
-            return (string)$item->enclosure['url'];
+            $url = (string)$item->enclosure['url'];
         }
-
         // Check specific image element (common in WordPress RSS)
-        if (isset($item->image) && !empty((string)$item->image)) {
-            return (string)$item->image;
+        elseif (isset($item->image) && !empty((string)$item->image)) {
+            $url = (string)$item->image;
         }
-
         // Check media namespace elements
-        if (isset($namespaces['media'])) {
+        elseif (isset($namespaces['media'])) {
             $media = $item->children($namespaces['media']);
             if (isset($media->content) && isset($media->content->attributes()->url)) {
-                return (string)$media->content->attributes()->url;
-            }
-            if (isset($media->thumbnail) && isset($media->thumbnail->attributes()->url)) {
-                return (string)$media->thumbnail->attributes()->url;
+                $url = (string)$media->content->attributes()->url;
+            } elseif (isset($media->thumbnail) && isset($media->thumbnail->attributes()->url)) {
+                $url = (string)$media->thumbnail->attributes()->url;
             }
         }
 
         // Fallback: search for first img src in content:encoded
-        if (isset($namespaces['content'])) {
+        if (empty($url) && isset($namespaces['content'])) {
             $content = (string)$item->children($namespaces['content'])->encoded;
             if (preg_match('/<img[^>]+src=["\']([^"\']+)["\']/i', $content, $matches)) {
-                return $matches[1];
+                $url = $matches[1];
             }
         }
 
-        return null;
+        if (empty($url)) {
+            return null;
+        }
+
+        // Ignore generic/stock thumbnails that are unrelated to article titles (e.g., IBC24 PTI placeholders)
+        $lowerUrl = strtolower($url);
+        if (
+            str_contains($lowerUrl, '/storage/news/thumbs/') ||
+            str_contains($lowerUrl, 'pti_') ||
+            str_contains($lowerUrl, 'placeholder') ||
+            str_contains($lowerUrl, 'no-image') ||
+            str_contains($lowerUrl, 'default-thumb')
+        ) {
+            return null;
+        }
+
+        return $url;
     }
 
     private function determineCategory($title, $content, $item, $categories)
@@ -508,9 +523,6 @@ class FetchNewsRss extends Command
             }
             if (in_array($fcat, ['chhattisgarh', 'cg', 'chhatisgarh', 'raipur', 'chhattisgarh news', 'छत्तीसगढ़'])) {
                 return $categories->get('chhattisgarh') ?? $categories->get('state');
-            }
-            if (in_array($fcat, ['madhya pradesh', 'mp', 'bhopal', 'indore', 'gwalior', 'मध्यप्रदेश'])) {
-                return $categories->get('madhya-pradesh') ?? $categories->get('state');
             }
             if (in_array($fcat, ['national', 'india', 'delhi', 'mumbai', 'bihar', 'maharashtra', 'uttar pradesh', 'देश', 'राष्ट्रीय'])) {
                 return $categories->get('national') ?? $categories->get('state');
@@ -567,14 +579,7 @@ class FetchNewsRss extends Command
             return $categories->get('chhattisgarh') ?? $categories->get('state');
         }
 
-        // 8. Madhya Pradesh (मध्यप्रदेश)
-        if (
-            Str::contains($text, ['मध्यप्रदेश', 'मध्य प्रदेश', 'लाडली बहना', 'भोपाल', 'इंदौर', 'ग्वालियर', 'जबलपुर', 'उज्जैन', 'शिवराज', 'मोहन यादव', 'धार जिला', 'रीवा', 'जबलपुर'])
-        ) {
-            return $categories->get('madhya-pradesh') ?? $categories->get('state');
-        }
-
-        // 9. National (देश)
+        // 8. National (देश)
         if (
             Str::contains($text, ['देश', 'भारत', 'इंडिया', 'दिल्ली', 'मुंबई', 'उत्तर प्रदेश', 'बिहार', 'महाराष्ट्र', 'राजस्थान', 'गुजरात', 'झारखंड', 'सुप्रीम कोर्ट', 'हाई कोर्ट', 'संसद', 'सैनिक', 'सेना'])
         ) {

@@ -71,11 +71,6 @@ class DatabaseSeeder extends Seeder
                 'name' => 'छत्तीसगढ़',
                 'slug' => 'chhattisgarh',
                 'color' => '#F59E0B'
-            ],
-            [
-                'name' => 'मध्यप्रदेश',
-                'slug' => 'madhya-pradesh',
-                'color' => '#EF4444'
             ]
         ];
 

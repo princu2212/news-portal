@@ -78,8 +78,22 @@ class NewsArticle extends Model
      */
     public function getImageUrlAttribute($value)
     {
+        $defaultImage = asset('images/default-news.jpg');
+
         if (empty($value)) {
-            return asset('images/default-news.jpg');
+            return $defaultImage;
+        }
+
+        // Fall back to default image for generic/unrelated stock thumbnails
+        $lowerValue = strtolower($value);
+        if (
+            str_contains($lowerValue, '/storage/news/thumbs/') ||
+            str_contains($lowerValue, 'pti_') ||
+            str_contains($lowerValue, 'placeholder') ||
+            str_contains($lowerValue, 'no-image') ||
+            str_contains($lowerValue, 'default-thumb')
+        ) {
+            return $defaultImage;
         }
 
         if (str_starts_with($value, 'http://') || str_starts_with($value, 'https://')) {
