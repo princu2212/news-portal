@@ -25,22 +25,22 @@
             <div class="di-admin-stat-label">कुल व्यूज़</div>
             <div class="di-admin-stat-value">{{ number_format($stats['total_views']) }}</div>
         </div>
-        <div class="di-admin-stat">
+        <a href="{{ route('admin.dashboard', ['is_featured' => 1]) }}" class="di-admin-stat" style="text-decoration: none; display: block;">
             <div class="di-admin-stat-label">पिन की गई</div>
             <div class="di-admin-stat-value">{{ number_format($stats['featured_count']) }}</div>
-        </div>
+        </a>
     </div>
 
     <!-- Minimal Filter Row -->
     <form action="{{ route('admin.dashboard') }}" method="GET"
         class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-center">
-        <div class="lg:col-span-5">
+        <div class="lg:col-span-4">
             <input type="search" name="search" value="{{ request('search') }}"
                 placeholder="शीर्षक या रिपोर्टर खोजें..."
                 class="di-admin-input">
         </div>
 
-        <div class="lg:col-span-3">
+        <div class="lg:col-span-2">
             <select name="category_id" class="di-admin-select">
                 <option value="">सभी श्रेणियां</option>
                 @foreach($categories as $cat)
@@ -59,6 +59,14 @@
                         {{ $dist->name }}
                     </option>
                 @endforeach
+            </select>
+        </div>
+
+        <div class="lg:col-span-2">
+            <select name="is_featured" class="di-admin-select" aria-label="पिन स्थिति">
+                <option value="">सभी स्थिति</option>
+                <option value="1" {{ request('is_featured') === '1' ? 'selected' : '' }}>पिन की गई</option>
+                <option value="0" {{ request('is_featured') === '0' ? 'selected' : '' }}>बिना पिन</option>
             </select>
         </div>
 
