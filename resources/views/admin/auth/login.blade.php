@@ -53,21 +53,20 @@
                 <div>
                     <label for="email" class="di-admin-label">ईमेल</label>
                     <input id="email" name="email" type="email" autocomplete="email" required
-                        value="{{ old('email', 'editor@cgnewsexpress.com') }}"
-                        placeholder="admin@cgnewsexpress.com"
+                        value="{{ old('email') }}"
+                        placeholder="you@example.com"
                         class="di-admin-input">
                 </div>
 
                 <div>
                     <label for="password" class="di-admin-label">पासवर्ड</label>
                     <input id="password" name="password" type="password" autocomplete="current-password" required
-                        value="password123"
                         placeholder="••••••••"
                         class="di-admin-input">
                 </div>
 
                 <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--di-muted); cursor: pointer;">
-                    <input id="remember" name="remember" type="checkbox" checked>
+                    <input id="remember" name="remember" type="checkbox">
                     <span>मुझे याद रखें</span>
                 </label>
 
@@ -75,13 +74,6 @@
                     लॉगिन करें
                 </button>
             </form>
-
-            <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--di-border); display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--di-muted);">
-                <span style="font-family: ui-monospace, monospace; line-height: 1.5;">
-                    editor@cgnewsexpress.com<br>password123
-                </span>
-                <button type="button" onclick="fillDemo()" class="di-action-btn">ऑटो-फिल</button>
-            </div>
         </div>
 
         <div style="text-align: center; margin-top: 18px;">
@@ -90,13 +82,6 @@
             </a>
         </div>
     </div>
-
-    <script>
-        function fillDemo() {
-            document.getElementById('email').value = 'editor@cgnewsexpress.com';
-            document.getElementById('password').value = 'password123';
-        }
-    </script>
 </body>
 
 </html>

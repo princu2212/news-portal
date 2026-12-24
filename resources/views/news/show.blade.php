@@ -1,17 +1,21 @@
 @extends('layouts.app')
 
 @section('title', $article->title . ' | छत्तीसगढ़ न्यूज़ एक्सप्रेस')
+@section('og_type', 'article')
+@section('og_title', $article->title)
+@section('meta_description', \Illuminate\Support\Str::limit(strip_tags($article->summary ?: $article->content), 155))
+@section('og_image', $article->image_url)
 
 @section('content')
     @php
-        $defaultImg = asset('images/default-news.jpg');
+        $defaultImg = asset('images/default-news.svg');
         $sourceHost = $article->source_url ? parse_url($article->source_url, PHP_URL_HOST) : null;
         $sourceHost = $sourceHost ? preg_replace('/^www\./i', '', $sourceHost) : null;
+        $saveMeta = trim(($article->category?->name ?? '') . ($article->relative_time ? ' · ' . $article->relative_time : ''));
     @endphp
 
     <div class="di-feed-shell di-article-detail">
         <div style="min-width: 0;">
-            <!-- Minimal Breadcrumb -->
             <nav class="di-breadcrumb no-print" aria-label="ब्रेडक्रम्ब">
                 <a href="{{ route('news.index') }}">होम</a>
                 <span>/</span>
@@ -31,9 +35,11 @@
                 </div>
             @endauth
 
-            <!-- Minimal Article Card -->
             <article class="di-article-card">
                 <div class="di-meta">
+                    @if($article->is_featured)
+                        <span class="di-badge di-badge-pin">पिन</span>
+                    @endif
                     @if($article->category)
                         <span class="di-badge di-badge-cat">{{ $article->category->name }}</span>
                     @endif
@@ -48,12 +54,24 @@
                 <div class="di-article-byline">
                     <div>
                         <span>{{ $article->author_name ?: 'संपादकीय डेस्क' }}</span>
-                        @if($article->published_at)
-                            <span> · {{ $article->published_at->format('d M Y') }}</span>
+                        @if($article->relative_time)
+                            <span> · {{ $article->relative_time }}</span>
                         @endif
                     </div>
 
                     <div class="no-print" style="display: inline-flex; align-items: center; gap: 6px;">
+                        <button type="button" class="di-action-btn" data-save-btn
+                            data-id="{{ $article->id }}"
+                            data-title="{{ $article->title }}"
+                            data-url="{{ route('news.show', $article->slug) }}"
+                            data-meta="{{ $saveMeta }}"
+                            onclick="toggleSaveArticle(this)"
+                            aria-pressed="false">
+                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"></path>
+                            </svg>
+                            <span data-save-label>सेव</span>
+                        </button>
                         <button type="button" class="di-action-btn"
                             onclick="shareArticle(@js($article->title), window.location.href)">
                             साझा करें
@@ -102,7 +120,6 @@
                 @endif
             </article>
 
-            <!-- Related Articles (Minimal List) -->
             @if($relatedArticles->count() > 0)
                 <section class="di-related-list no-print" aria-label="संबंधित समाचार">
                     <h2 class="di-side-title" style="margin-bottom: 6px;">संबंधित समाचार</h2>
@@ -112,7 +129,7 @@
                                 {{ $rel->title }}
                             </a>
                             <div style="margin-top: 4px; font-size: 12px; color: var(--di-muted);">
-                                {{ $rel->published_at?->format('d M Y') }}
+                                {{ $rel->relative_time }}
                             </div>
                         </div>
                     @endforeach

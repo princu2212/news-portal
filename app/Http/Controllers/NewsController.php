@@ -5,9 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\District;
 use App\Models\NewsArticle;
-use App\Models\Tag;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 class NewsController extends Controller
 {
@@ -50,28 +50,69 @@ class NewsController extends Controller
      */
     protected function getCommonData()
     {
+        $sources = Cache::remember('nav_sources_list', 600, function () {
+            return NewsArticle::whereNotNull('author_name')
+                ->where('author_name', '!=', '')
+                ->select('author_name')
+                ->distinct()
+                ->orderBy('author_name')
+                ->pluck('author_name');
+        });
+
+        $lastSyncedAt = Cache::get('rss_last_synced_at');
+
         return [
             'navCategories' => Category::orderBy('id', 'asc')->get(),
             'navDistricts' => District::orderBy('name', 'asc')->get(),
+            'navSources' => $sources,
+            'lastSyncedAt' => $lastSyncedAt ? Carbon::parse($lastSyncedAt)->locale('hi')->diffForHumans() : null,
         ];
+    }
+
+    /**
+     * Return rendered article rows as JSON when requested via Load More AJAX.
+     */
+    protected function loadMoreResponse($articles)
+    {
+        $html = '';
+        foreach ($articles as $item) {
+            $html .= view('news.partials.article-row', ['item' => $item])->render();
+        }
+
+        return response()->json([
+            'html' => $html,
+            'next_page_url' => $articles->nextPageUrl(),
+        ]);
     }
 
     /**
      * Display the portal homepage as a clean, unified headline feed.
      */
-    public function index()
+    public function index(Request $request)
     {
         $common = $this->getCommonData();
+        $source = $request->input('source');
 
-        $articles = NewsArticle::with(['category', 'district'])
-            ->orderBy('published_at', 'desc')
-            ->paginate(20);
+        $query = NewsArticle::with(['category', 'district'])
+            ->orderByDesc('is_featured')
+            ->orderByDesc('published_at');
+
+        if ($source) {
+            $query->where('author_name', $source);
+        }
+
+        $articles = $query->paginate(20)->withQueryString();
+
+        if ($request->ajax() || $request->boolean('ajax')) {
+            return $this->loadMoreResponse($articles);
+        }
 
         $popularNews = $this->getPopularNews();
 
         return view('news.index', array_merge($common, [
             'articles' => $articles,
             'popularNews' => $popularNews,
+            'selectedSource' => $source,
         ]));
     }
 
@@ -92,7 +133,7 @@ class NewsController extends Controller
         // Fetch related articles (same category, excluding current one)
         $relatedArticles = NewsArticle::where('category_id', $article->category_id)
             ->where('id', '!=', $article->id)
-            ->orderBy('published_at', 'desc')
+            ->orderByDesc('published_at')
             ->take(3)
             ->get();
 
@@ -108,16 +149,27 @@ class NewsController extends Controller
     /**
      * Display news listing for a specific category.
      */
-    public function category($slug)
+    public function category(Request $request, $slug)
     {
         $common = $this->getCommonData();
+        $source = $request->input('source');
 
         $category = Category::where('slug', $slug)->firstOrFail();
-        
-        $articles = NewsArticle::with(['category', 'district'])
+
+        $query = NewsArticle::with(['category', 'district'])
             ->where('category_id', $category->id)
-            ->orderBy('published_at', 'desc')
-            ->paginate(20);
+            ->orderByDesc('is_featured')
+            ->orderByDesc('published_at');
+
+        if ($source) {
+            $query->where('author_name', $source);
+        }
+
+        $articles = $query->paginate(20)->withQueryString();
+
+        if ($request->ajax() || $request->boolean('ajax')) {
+            return $this->loadMoreResponse($articles);
+        }
 
         $popularNews = $this->getPopularNews();
 
@@ -125,22 +177,34 @@ class NewsController extends Controller
             'category' => $category,
             'articles' => $articles,
             'popularNews' => $popularNews,
+            'selectedSource' => $source,
         ]));
     }
 
     /**
      * Display news listing for a specific district.
      */
-    public function district($slug)
+    public function district(Request $request, $slug)
     {
         $common = $this->getCommonData();
+        $source = $request->input('source');
 
         $district = District::where('slug', $slug)->firstOrFail();
 
-        $articles = NewsArticle::with(['category', 'district'])
+        $query = NewsArticle::with(['category', 'district'])
             ->where('district_id', $district->id)
-            ->orderBy('published_at', 'desc')
-            ->paginate(20);
+            ->orderByDesc('is_featured')
+            ->orderByDesc('published_at');
+
+        if ($source) {
+            $query->where('author_name', $source);
+        }
+
+        $articles = $query->paginate(20)->withQueryString();
+
+        if ($request->ajax() || $request->boolean('ajax')) {
+            return $this->loadMoreResponse($articles);
+        }
 
         $popularNews = $this->getPopularNews();
 
@@ -148,6 +212,7 @@ class NewsController extends Controller
             'district' => $district,
             'articles' => $articles,
             'popularNews' => $popularNews,
+            'selectedSource' => $source,
         ]));
     }
 
@@ -157,40 +222,77 @@ class NewsController extends Controller
     public function search(Request $request)
     {
         $common = $this->getCommonData();
-        $query = $request->input('query');
+        $queryText = $request->input('query');
+        $source = $request->input('source');
 
-        $articles = collect();
-        if ($query) {
-            $articles = NewsArticle::with(['category', 'district'])
-                ->where(function ($q) use ($query) {
-                    $q->where('title', 'like', "%{$query}%")
-                        ->orWhere('content', 'like', "%{$query}%")
-                        ->orWhere('summary', 'like', "%{$query}%");
-                })
-                ->orderBy('published_at', 'desc')
-                ->paginate(20)
-                ->appends(['query' => $query]);
+        $articles = NewsArticle::with(['category', 'district'])
+            ->where(function ($q) use ($queryText) {
+                if ($queryText) {
+                    $q->where('title', 'like', "%{$queryText}%")
+                        ->orWhere('content', 'like', "%{$queryText}%")
+                        ->orWhere('summary', 'like', "%{$queryText}%");
+                }
+            })
+            ->when($source, fn ($q) => $q->where('author_name', $source))
+            ->orderByDesc('published_at')
+            ->paginate(20)
+            ->withQueryString();
+
+        if ($request->ajax() || $request->boolean('ajax')) {
+            return $this->loadMoreResponse($articles);
         }
 
         $popularNews = $this->getPopularNews();
 
         return view('news.search', array_merge($common, [
-            'query' => $query,
+            'query' => $queryText,
             'articles' => $articles,
             'popularNews' => $popularNews,
+            'selectedSource' => $source,
         ]));
     }
 
     /**
-     * Retrieve district news dynamically for AJax/fetch requests.
+     * Retrieve district news dynamically for AJAX/fetch requests.
      */
     public function getDistrictNews($id)
     {
         $articles = NewsArticle::where('district_id', $id)
-            ->orderBy('published_at', 'desc')
+            ->orderByDesc('published_at')
             ->take(4)
             ->get();
 
         return response()->json($articles);
+    }
+
+    /**
+     * Dynamic XML sitemap for SEO.
+     */
+    public function sitemap()
+    {
+        $categories = Category::orderBy('id')->get();
+        $districts = District::orderBy('name')->get();
+        $articles = NewsArticle::select('slug', 'updated_at', 'published_at')
+            ->orderByDesc('published_at')
+            ->take(500)
+            ->get();
+
+        $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
+        $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+        $xml .= '  <url><loc>' . e(route('news.index')) . '</loc><changefreq>hourly</changefreq><priority>1.0</priority></url>' . "\n";
+
+        foreach ($categories as $cat) {
+            $xml .= '  <url><loc>' . e(route('news.category', $cat->slug)) . '</loc><changefreq>hourly</changefreq><priority>0.8</priority></url>' . "\n";
+        }
+        foreach ($districts as $dist) {
+            $xml .= '  <url><loc>' . e(route('news.district', $dist->slug)) . '</loc><changefreq>daily</changefreq><priority>0.7</priority></url>' . "\n";
+        }
+        foreach ($articles as $art) {
+            $lastmod = ($art->updated_at ?? $art->published_at ?? now())->toAtomString();
+            $xml .= '  <url><loc>' . e(route('news.show', $art->slug)) . '</loc><lastmod>' . $lastmod . '</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>' . "\n";
+        }
+        $xml .= '</urlset>';
+
+        return response($xml, 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
     }
 }

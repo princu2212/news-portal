@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -78,7 +79,7 @@ class NewsArticle extends Model
      */
     public function getImageUrlAttribute($value)
     {
-        $defaultImage = asset('images/default-news.jpg');
+        $defaultImage = asset('images/default-news.svg');
 
         if (empty($value)) {
             return $defaultImage;
@@ -89,6 +90,7 @@ class NewsArticle extends Model
         if (
             str_contains($lowerValue, '/storage/news/thumbs/') ||
             str_contains($lowerValue, 'pti_') ||
+            str_contains($lowerValue, 'images.unsplash.com') ||
             str_contains($lowerValue, 'placeholder') ||
             str_contains($lowerValue, 'no-image') ||
             str_contains($lowerValue, 'default-thumb')
@@ -109,5 +111,21 @@ class NewsArticle extends Model
         }
 
         return asset('storage/' . $value);
+    }
+
+    /**
+     * Format published_at as a compact Hindi relative timestamp for recent stories.
+     */
+    public function getRelativeTimeAttribute(): string
+    {
+        if (!$this->published_at) {
+            return '';
+        }
+
+        if ($this->published_at->greaterThan(now()->subDays(7))) {
+            return $this->published_at->copy()->locale('hi')->diffForHumans();
+        }
+
+        return $this->published_at->format('d M Y');
     }
 }

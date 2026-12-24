@@ -2,7 +2,7 @@
 
 @section('title', 'डैशबोर्ड | छत्तीसगढ़ न्यूज़ एक्सप्रेस एडमिन')
 @section('page_title', 'समाचार प्रबंधन')
-@section('page_subtitle', 'कुल ' . number_format($articles->total()) . ' समाचार')
+@section('page_subtitle', 'कुल ' . number_format($articles->total()) . ' समाचार' . (!empty($lastSyncedAt) ? ' · पिछला RSS सिंक ' . $lastSyncedAt : ''))
 
 @section('page_actions')
     <a href="{{ route('admin.news.create') }}" class="di-primary-btn">+ नई खबर लिखें</a>
@@ -26,7 +26,7 @@
             <div class="di-admin-stat-value">{{ number_format($stats['total_views']) }}</div>
         </div>
         <div class="di-admin-stat">
-            <div class="di-admin-stat-label">फ़ीचर्ड</div>
+            <div class="di-admin-stat-label">पिन की गई</div>
             <div class="di-admin-stat-value">{{ number_format($stats['featured_count']) }}</div>
         </div>
     </div>
@@ -91,7 +91,7 @@
                             <td>
                                 <img src="{{ $article->image_url }}" alt="{{ $article->title }}"
                                     style="width: 58px; height: 40px; object-fit: cover; border-radius: 6px; border: 1px solid var(--di-border); display: block;"
-                                    onerror="this.onerror=null; this.src='{{ asset('images/default-news.jpg') }}';">
+                                    onerror="this.onerror=null; this.src='{{ asset('images/default-news.svg') }}';">
                             </td>
 
                             <td>
@@ -120,6 +120,12 @@
 
                             <td style="text-align: right; white-space: nowrap;">
                                 <div style="display: inline-flex; align-items: center; gap: 6px;">
+                                    <form action="{{ route('admin.news.toggle-featured', $article->id) }}" method="POST" class="inline">
+                                        @csrf
+                                        <button type="submit" class="di-action-btn {{ $article->is_featured ? 'is-saved' : '' }}" title="ऊपर पिन करें">
+                                            {{ $article->is_featured ? 'पिन है' : 'पिन' }}
+                                        </button>
+                                    </form>
                                     <a href="{{ route('news.show', $article->slug) }}" target="_blank" class="di-action-btn">देखें</a>
                                     <a href="{{ route('admin.news.edit', $article->id) }}" class="di-action-btn">संपादित</a>
                                     <form action="{{ route('admin.news.destroy', $article->id) }}" method="POST"

@@ -4,24 +4,26 @@
 
 @section('content')
     <div class="di-feed-shell">
-        <!-- Main Headline Feed -->
         <section class="di-feed" aria-label="ताज़ा समाचार">
-            @forelse($articles as $item)
-                @include('news.partials.article-row', ['item' => $item])
-            @empty
-                <div class="di-empty">
-                    <p style="margin: 0; font-weight: 600;">वर्तमान में कोई समाचार उपलब्ध नहीं है।</p>
-                </div>
-            @endforelse
+            <div id="articleFeedList">
+                @forelse($articles as $item)
+                    @include('news.partials.article-row', ['item' => $item])
+                @empty
+                    <div class="di-empty">
+                        <p style="margin: 0; font-weight: 600;">वर्तमान में कोई समाचार उपलब्ध नहीं है।</p>
+                    </div>
+                @endforelse
+            </div>
 
-            @if($articles->hasPages())
-                <div class="di-pagination" style="padding-top: 24px;">
-                    {{ $articles->links() }}
+            @if($articles->hasMorePages())
+                <div class="di-load-more-wrap">
+                    <a href="{{ $articles->nextPageUrl() }}" class="di-load-more-btn" data-load-more data-next-url="{{ $articles->nextPageUrl() }}">
+                        और ख़बरें लोड करें
+                    </a>
                 </div>
             @endif
         </section>
 
-        <!-- Minimal Sticky Sidebar -->
         @include('news.partials.trending-sidebar')
     </div>
 @endsection

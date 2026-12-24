@@ -7,8 +7,11 @@ use App\Models\Category;
 use App\Models\District;
 use App\Models\NewsArticle;
 use App\Models\Tag;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -67,7 +70,11 @@ class NewsController extends Controller
         $categories = Category::orderBy('name')->get();
         $districts = District::orderBy('name')->get();
 
-        return view('admin.dashboard', compact('articles', 'stats', 'categories', 'districts'));
+        $lastSyncRaw = Cache::get('rss_last_synced_at');
+        $lastSyncedAt = $lastSyncRaw ? Carbon::parse($lastSyncRaw)->locale('hi')->diffForHumans() : null;
+        $lastSyncImported = Cache::get('rss_last_sync_imported');
+
+        return view('admin.dashboard', compact('articles', 'stats', 'categories', 'districts', 'lastSyncedAt', 'lastSyncImported'));
     }
 
     /**
@@ -349,12 +356,88 @@ class NewsController extends Controller
     {
         try {
             Artisan::call('news:fetch-rss');
-            $output = Artisan::output();
+            Cache::forget('nav_sources_list');
             $total = NewsArticle::count();
 
             return redirect()->back()->with('success', "RSS फीड सिंक संपन्न हुआ! डेटाबेस में कुल समाचार: {$total}");
         } catch (\Exception $e) {
             return redirect()->back()->with('error', 'RSS सिंक में त्रुटि: ' . $e->getMessage());
         }
+    }
+
+    /**
+     * Maintenance / Cleanup Tools view.
+     */
+    public function maintenance()
+    {
+        $totalArticles = NewsArticle::count();
+
+        $duplicateCount = (int) DB::table('news_articles')
+            ->whereNotIn('id', function ($q) {
+                $q->selectRaw('MIN(id)')->from('news_articles')->groupByRaw('TRIM(LOWER(title))');
+            })
+            ->count();
+
+        $olderThan30 = NewsArticle::where('published_at', '<', now()->subDays(30))->count();
+        $olderThan60 = NewsArticle::where('published_at', '<', now()->subDays(60))->count();
+
+        $genericImagesCount = NewsArticle::where(function ($q) {
+            $q->where('image_url', 'like', '%/storage/news/thumbs/%')
+                ->orWhere('image_url', 'like', '%pti_%')
+                ->orWhere('image_url', 'like', '%images.unsplash.com%')
+                ->orWhere('image_url', 'like', '%placeholder%');
+        })->count();
+
+        $lastSyncRaw = Cache::get('rss_last_synced_at');
+        $lastSyncedAt = $lastSyncRaw ? Carbon::parse($lastSyncRaw)->format('d M Y, h:i A') : 'अभी तक दर्ज नहीं';
+
+        return view('admin.maintenance', compact(
+            'totalArticles',
+            'duplicateCount',
+            'olderThan30',
+            'olderThan60',
+            'genericImagesCount',
+            'lastSyncedAt'
+        ));
+    }
+
+    public function cleanDuplicates()
+    {
+        $keepIds = DB::table('news_articles')
+            ->selectRaw('MIN(id) as id')
+            ->groupByRaw('TRIM(LOWER(title))')
+            ->pluck('id');
+
+        $deleted = NewsArticle::whereNotIn('id', $keepIds)->delete();
+        Cache::forget('nav_sources_list');
+
+        return back()->with('success', "{$deleted} डुप्लिकेट समाचार हटाए गए।");
+    }
+
+    public function cleanOldArticles(Request $request)
+    {
+        $days = (int) $request->input('days', 60);
+        if (!in_array($days, [30, 60, 90], true)) {
+            $days = 60;
+        }
+
+        $deleted = NewsArticle::where('is_featured', false)
+            ->where('published_at', '<', now()->subDays($days))
+            ->delete();
+        Cache::forget('nav_sources_list');
+
+        return back()->with('success', "{$days} दिन से पुराने {$deleted} समाचार हटाए गए।");
+    }
+
+    public function cleanGenericImages()
+    {
+        $updated = NewsArticle::where(function ($q) {
+            $q->where('image_url', 'like', '%/storage/news/thumbs/%')
+                ->orWhere('image_url', 'like', '%pti_%')
+                ->orWhere('image_url', 'like', '%images.unsplash.com%')
+                ->orWhere('image_url', 'like', '%placeholder%');
+        })->update(['image_url' => null]);
+
+        return back()->with('success', "{$updated} जेनेरिक/असंबंधित इमेज साफ़ की गईं (अब डिफ़ॉल्ट इमेज दिखेगी)।");
     }
 }

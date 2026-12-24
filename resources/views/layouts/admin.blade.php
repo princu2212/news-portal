@@ -44,6 +44,14 @@
                     class="di-pill-btn {{ request()->routeIs('admin.news.create') ? 'di-admin-pill-active' : '' }}">
                     + नई खबर
                 </a>
+                <a href="{{ route('admin.taxonomy.index') }}"
+                    class="di-pill-btn {{ request()->routeIs('admin.taxonomy.*') ? 'di-admin-pill-active' : '' }}">
+                    श्रेणियां व ज़िले
+                </a>
+                <a href="{{ route('admin.maintenance.index') }}"
+                    class="di-pill-btn {{ request()->routeIs('admin.maintenance.*') ? 'di-admin-pill-active' : '' }}">
+                    रखरखाव
+                </a>
 
                 <form action="{{ route('admin.sync-rss') }}" method="POST" class="inline">
                     @csrf

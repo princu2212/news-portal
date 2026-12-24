@@ -1,8 +1,9 @@
 @php
-    $defaultImg = asset('images/default-news.jpg');
+    $defaultImg = asset('images/default-news.svg');
     $articleUrl = route('news.show', $item->slug);
     $sourceHost = $item->source_url ? parse_url($item->source_url, PHP_URL_HOST) : null;
     $sourceHost = $sourceHost ? preg_replace('/^www\./i', '', $sourceHost) : null;
+    $saveMeta = trim(($item->category?->name ?? '') . ($item->relative_time ? ' · ' . $item->relative_time : ''));
 @endphp
 
 <article class="di-article-row">
@@ -13,16 +14,17 @@
 
     <div class="di-article-body">
         <div class="di-meta">
+            @if($item->is_featured)
+                <span class="di-badge di-badge-pin">पिन</span>
+            @endif
             @if($item->category)
                 <span class="di-badge di-badge-cat">{{ $item->category->name }}</span>
             @endif
             @if($item->district)
                 <span class="di-badge">{{ $item->district->name }}</span>
-            @elseif($item->author_name)
-                <span class="di-badge">{{ $item->author_name }}</span>
             @endif
-            @if($item->published_at)
-                <span class="di-badge">{{ $item->published_at->format('d M Y') }}</span>
+            @if($item->relative_time)
+                <span class="di-badge">{{ $item->relative_time }}</span>
             @endif
         </div>
 
@@ -30,10 +32,10 @@
 
         <div class="di-row-footer">
             <span class="di-source">
-                @if($sourceHost)
-                    {{ $sourceHost }}
-                @elseif($item->author_name)
+                @if($item->author_name)
                     {{ $item->author_name }}
+                @elseif($sourceHost)
+                    {{ $sourceHost }}
                 @else
                     छत्तीसगढ़ न्यूज़ एक्सप्रेस
                 @endif
@@ -48,6 +50,21 @@
                         </svg>
                     </a>
                 @endif
+
+                <button type="button" class="di-action-btn" data-save-btn
+                    data-id="{{ $item->id }}"
+                    data-title="{{ $item->title }}"
+                    data-url="{{ $articleUrl }}"
+                    data-meta="{{ $saveMeta }}"
+                    onclick="toggleSaveArticle(this)"
+                    aria-pressed="false"
+                    aria-label="बाद के लिए सेव करें">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"></path>
+                    </svg>
+                    <span data-save-label>सेव</span>
+                </button>
+
                 <button type="button" class="di-action-btn"
                     onclick="shareArticle(@js($item->title), @js($articleUrl))"
                     aria-label="साझा करें">

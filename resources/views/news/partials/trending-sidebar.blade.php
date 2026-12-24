@@ -10,8 +10,8 @@
                             <a href="{{ route('news.show', $pop->slug) }}" class="di-trending-link">{{ $pop->title }}</a>
                             <span class="di-trending-meta">
                                 {{ $pop->category?->name ?? 'समाचार' }}
-                                @if($pop->published_at)
-                                    · {{ $pop->published_at->format('d M') }}
+                                @if($pop->relative_time)
+                                    · {{ $pop->relative_time }}
                                 @endif
                                 @if($pop->views > 0)
                                     · {{ $pop->views }} व्यूज़

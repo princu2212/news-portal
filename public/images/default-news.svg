@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="छत्तीसगढ़ न्यूज़">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#e2e8f0"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <g opacity="0.35" stroke="#94a3b8" stroke-width="1" fill="none">
+    <line x1="0" y1="125" x2="800" y2="125"/>
+    <line x1="0" y1="250" x2="800" y2="250"/>
+    <line x1="0" y1="375" x2="800" y2="375"/>
+    <line x1="200" y1="0" x2="200" y2="500"/>
+    <line x1="400" y1="0" x2="400" y2="500"/>
+    <line x1="600" y1="0" x2="600" y2="500"/>
+  </g>
+  <rect x="330" y="150" width="140" height="6" rx="3" fill="#2563eb"/>
+  <text x="400" y="242" text-anchor="middle" font-family="'Noto Sans Devanagari', 'Noto Sans', Arial, sans-serif" font-size="54" font-weight="800" fill="#0f172a">
+    छत्तीसगढ़ न्यूज़<tspan fill="#2563eb">.</tspan>
+  </text>
+  <text x="400" y="295" text-anchor="middle" font-family="'Noto Sans Devanagari', 'Noto Sans', Arial, sans-serif" font-size="22" font-weight="500" fill="#64748b">
+    सरल, तेज़ और निष्पक्ष समाचार
+  </text>
+  <rect x="305" y="328" width="190" height="36" rx="18" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="400" y="352" text-anchor="middle" font-family="'Noto Sans', Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="1.5" fill="#475569">
+    CG NEWS EXPRESS
+  </text>
+</svg>

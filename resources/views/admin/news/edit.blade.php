@@ -44,7 +44,7 @@
                 <div style="display: flex; align-items: center; gap: 12px; padding: 10px; border: 1px solid var(--di-border); border-radius: 8px; background: var(--di-slate-soft);">
                     <img id="current-img" src="{{ $article->image_url }}" alt="{{ $article->title }}"
                         style="width: 72px; height: 50px; object-fit: cover; border-radius: 6px; border: 1px solid var(--di-border); flex-shrink: 0;"
-                        onerror="this.onerror=null; this.src='{{ asset('images/default-news.jpg') }}';">
+                        onerror="this.onerror=null; this.src='{{ asset('images/default-news.svg') }}';">
                     <span style="font-size: 12px; color: var(--di-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
                         वर्तमान फ़ोटो
                     </span>
@@ -130,12 +130,8 @@
 
                 <div style="display: flex; flex-direction: column; gap: 8px; padding-top: 8px; border-top: 1px solid var(--di-border); font-size: 13px;">
                     <label style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer;">
-                        <input type="checkbox" name="is_breaking" value="1" {{ old('is_breaking', $article->is_breaking) ? 'checked' : '' }}>
-                        <span>ब्रेकिंग चिह्नित करें</span>
-                    </label>
-                    <label style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer;">
                         <input type="checkbox" name="is_featured" value="1" {{ old('is_featured', $article->is_featured) ? 'checked' : '' }}>
-                        <span>फ़ीचर्ड चिह्नित करें</span>
+                        <span>ऊपर पिन करें (Pinned)</span>
                     </label>
                 </div>
 

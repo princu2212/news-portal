@@ -7,6 +7,7 @@ use App\Models\District;
 use App\Models\NewsArticle;
 use Carbon\Carbon;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 
@@ -258,6 +259,11 @@ class FetchNewsRss extends Command
             } catch (\Exception $e) {
                 $this->error("An exception occurred while processing {$feed['name']}: " . $e->getMessage());
             }
+        }
+
+        if (!$dryRun) {
+            Cache::forever('rss_last_synced_at', now()->toIso8601String());
+            Cache::forever('rss_last_sync_imported', $totalImported);
         }
 
         $this->info("\n--- Import Summary ---");

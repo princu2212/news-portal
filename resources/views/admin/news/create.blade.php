@@ -119,12 +119,8 @@
 
                 <div style="display: flex; flex-direction: column; gap: 8px; padding-top: 8px; border-top: 1px solid var(--di-border); font-size: 13px;">
                     <label style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer;">
-                        <input type="checkbox" name="is_breaking" value="1" {{ old('is_breaking') ? 'checked' : '' }}>
-                        <span>ब्रेकिंग चिह्नित करें</span>
-                    </label>
-                    <label style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer;">
                         <input type="checkbox" name="is_featured" value="1" {{ old('is_featured') ? 'checked' : '' }}>
-                        <span>फ़ीचर्ड चिह्नित करें</span>
+                        <span>ऊपर पिन करें (Pinned)</span>
                     </label>
                 </div>
 
