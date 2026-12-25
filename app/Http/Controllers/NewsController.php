@@ -86,6 +86,24 @@ class NewsController extends Controller
     }
 
     /**
+     * Order articles with pinned items first and a per-day round-robin mix across sources
+     * so high-volume feeds (e.g., IBC24) don't crowd out other publishers on the same day.
+     */
+    protected function applyMixedSourceOrder($query, ?string $source = null)
+    {
+        if ($source) {
+            return $query->where('author_name', $source)
+                ->orderByDesc('is_featured')
+                ->orderByDesc('published_at');
+        }
+
+        return $query->orderByDesc('is_featured')
+            ->orderByRaw('DATE(published_at) DESC')
+            ->orderByRaw("ROW_NUMBER() OVER (PARTITION BY DATE(published_at), COALESCE(author_name, '') ORDER BY published_at DESC) ASC")
+            ->orderByDesc('published_at');
+    }
+
+    /**
      * Display the portal homepage as a clean, unified headline feed.
      */
     public function index(Request $request)
@@ -93,13 +111,10 @@ class NewsController extends Controller
         $common = $this->getCommonData();
         $source = $request->input('source');
 
-        $query = NewsArticle::with(['category', 'district'])
-            ->orderByDesc('is_featured')
-            ->orderByDesc('published_at');
-
-        if ($source) {
-            $query->where('author_name', $source);
-        }
+        $query = $this->applyMixedSourceOrder(
+            NewsArticle::with(['category', 'district']),
+            $source
+        );
 
         $articles = $query->paginate(20)->withQueryString();
 
@@ -156,14 +171,10 @@ class NewsController extends Controller
 
         $category = Category::where('slug', $slug)->firstOrFail();
 
-        $query = NewsArticle::with(['category', 'district'])
-            ->where('category_id', $category->id)
-            ->orderByDesc('is_featured')
-            ->orderByDesc('published_at');
-
-        if ($source) {
-            $query->where('author_name', $source);
-        }
+        $query = $this->applyMixedSourceOrder(
+            NewsArticle::with(['category', 'district'])->where('category_id', $category->id),
+            $source
+        );
 
         $articles = $query->paginate(20)->withQueryString();
 
@@ -191,14 +202,10 @@ class NewsController extends Controller
 
         $district = District::where('slug', $slug)->firstOrFail();
 
-        $query = NewsArticle::with(['category', 'district'])
-            ->where('district_id', $district->id)
-            ->orderByDesc('is_featured')
-            ->orderByDesc('published_at');
-
-        if ($source) {
-            $query->where('author_name', $source);
-        }
+        $query = $this->applyMixedSourceOrder(
+            NewsArticle::with(['category', 'district'])->where('district_id', $district->id),
+            $source
+        );
 
         $articles = $query->paginate(20)->withQueryString();
 
