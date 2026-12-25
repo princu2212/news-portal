@@ -102,6 +102,14 @@ class FetchNewsRss extends Command
                 }
 
                 $body = $response->body();
+                // Strip leading UTF-8 BOM, stray whitespace, or prefix bytes before <?xml (fixes IBC24 feed)
+                $body = preg_replace('/^\xEF\xBB\xBF/', '', $body);
+                $body = ltrim($body);
+                $xmlStart = strpos($body, '<?xml');
+                if ($xmlStart !== false && $xmlStart > 0) {
+                    $body = substr($body, $xmlStart);
+                }
+
                 libxml_use_internal_errors(true);
                 $xml = simplexml_load_string($body, 'SimpleXMLElement', LIBXML_NOCDATA);
 

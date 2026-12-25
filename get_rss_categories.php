@@ -18,7 +18,13 @@ foreach ($feeds as $name => $url) {
             'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
         ])->get($url);
         
-        $xml = simplexml_load_string($response->body(), 'SimpleXMLElement', LIBXML_NOCDATA);
+        $body = preg_replace('/^\xEF\xBB\xBF/', '', $response->body());
+        $body = ltrim($body);
+        $xmlStart = strpos($body, '<?xml');
+        if ($xmlStart !== false && $xmlStart > 0) {
+            $body = substr($body, $xmlStart);
+        }
+        $xml = simplexml_load_string($body, 'SimpleXMLElement', LIBXML_NOCDATA);
         if ($xml) {
             foreach ($xml->channel->item as $item) {
                 if (isset($item->category)) {
