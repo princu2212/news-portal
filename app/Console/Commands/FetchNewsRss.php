@@ -183,9 +183,20 @@ class FetchNewsRss extends Command
                         continue;
                     }
 
-                    // 5. Parse Date
+                    // 5. Parse Date & normalize timezone (fix feeds like IBC24 PTI that mislabel IST as +0000)
                     $pubDateStr = (string)$item->pubDate;
-                    $publishedAt = $pubDateStr ? Carbon::parse($pubDateStr) : Carbon::now();
+                    $appTz = config('app.timezone', 'UTC');
+                    $publishedAt = $pubDateStr
+                        ? Carbon::parse($pubDateStr)->setTimezone($appTz)
+                        : Carbon::now($appTz);
+
+                    $now = Carbon::now($appTz);
+                    if ($publishedAt->greaterThan($now->copy()->addMinutes(10))) {
+                        $publishedAt = $publishedAt->subMinutes(330);
+                        if ($publishedAt->greaterThan($now)) {
+                            $publishedAt = $now;
+                        }
+                    }
 
                     // 6. Extract Image URL
                     $namespaces = $item->getNameSpaces(true);
@@ -346,7 +357,18 @@ class FetchNewsRss extends Command
                 }
 
                 $publishedAtStr = $art['creationDate'] ?? $art['publishDate'] ?? null;
-                $publishedAt = $publishedAtStr ? Carbon::parse($publishedAtStr) : Carbon::now();
+                $appTz = config('app.timezone', 'UTC');
+                $publishedAt = $publishedAtStr
+                    ? Carbon::parse($publishedAtStr)->setTimezone($appTz)
+                    : Carbon::now($appTz);
+
+                $now = Carbon::now($appTz);
+                if ($publishedAt->greaterThan($now->copy()->addMinutes(10))) {
+                    $publishedAt = $publishedAt->subMinutes(330);
+                    if ($publishedAt->greaterThan($now)) {
+                        $publishedAt = $now;
+                    }
+                }
 
                 // Extract high-res featured cover image from uploadFiles
                 $imageUrl = null;

@@ -86,20 +86,15 @@ class NewsController extends Controller
     }
 
     /**
-     * Order articles with pinned items first and a per-day round-robin mix across sources
-     * so high-volume feeds (e.g., IBC24) don't crowd out other publishers on the same day.
+     * Order articles strictly by pinned first, then most recent first.
      */
     protected function applyMixedSourceOrder($query, ?string $source = null)
     {
         if ($source) {
-            return $query->where('author_name', $source)
-                ->orderByDesc('is_featured')
-                ->orderByDesc('published_at');
+            $query->where('author_name', $source);
         }
 
         return $query->orderByDesc('is_featured')
-            ->orderByRaw('DATE(published_at) DESC')
-            ->orderByRaw("ROW_NUMBER() OVER (PARTITION BY DATE(published_at), COALESCE(author_name, '') ORDER BY published_at DESC) ASC")
             ->orderByDesc('published_at');
     }
 
