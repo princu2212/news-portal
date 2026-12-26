@@ -7,7 +7,8 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>@yield('title', 'छत्तीसगढ़ न्यूज़ एक्सप्रेस | तेज़ और सरल समाचार')</title>
-    <meta name="description" content="@yield('meta_description', 'छत्तीसगढ़ की ताज़ा, सरल और निष्पक्ष ख़बरें एक साफ़ और तेज़ न्यूज़ इंडेक्स में।')">
+    <meta name="description"
+        content="@yield('meta_description', 'छत्तीसगढ़ की ताज़ा, सरल और निष्पक्ष ख़बरें एक साफ़ और तेज़ न्यूज़ इंडेक्स में।')">
     <meta name="theme-color" content="#0f172a">
     <link rel="canonical" href="@yield('canonical', url()->current())">
 
@@ -15,7 +16,8 @@
     <meta property="og:type" content="@yield('og_type', 'website')">
     <meta property="og:site_name" content="छत्तीसगढ़ न्यूज़ एक्सप्रेस">
     <meta property="og:title" content="@yield('og_title', 'छत्तीसगढ़ न्यूज़ एक्सप्रेस | तेज़ और सरल समाचार')">
-    <meta property="og:description" content="@yield('meta_description', 'छत्तीसगढ़ की ताज़ा, सरल और निष्पक्ष ख़बरें एक साफ़ और तेज़ न्यूज़ इंडेक्स में।')">
+    <meta property="og:description"
+        content="@yield('meta_description', 'छत्तीसगढ़ की ताज़ा, सरल और निष्पक्ष ख़बरें एक साफ़ और तेज़ न्यूज़ इंडेक्स में।')">
     <meta property="og:url" content="@yield('canonical', url()->current())">
     <meta property="og:image" content="@yield('og_image', asset('images/default-news.svg'))">
     <meta property="og:locale" content="hi_IN">
@@ -23,7 +25,8 @@
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="@yield('og_title', 'छत्तीसगढ़ न्यूज़ एक्सप्रेस | तेज़ और सरल समाचार')">
-    <meta name="twitter:description" content="@yield('meta_description', 'छत्तीसगढ़ की ताज़ा, सरल और निष्पक्ष ख़बरें एक साफ़ और तेज़ न्यूज़ इंडेक्स में।')">
+    <meta name="twitter:description"
+        content="@yield('meta_description', 'छत्तीसगढ़ की ताज़ा, सरल और निष्पक्ष ख़बरें एक साफ़ और तेज़ न्यूज़ इंडेक्स में।')">
     <meta name="twitter:image" content="@yield('og_image', asset('images/default-news.svg'))">
 
     <!-- PWA -->
@@ -38,7 +41,9 @@
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
 
     <!-- Initialize theme before render to avoid flicker -->
     <script>
@@ -51,7 +56,7 @@
         })();
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('/sw.js').catch(() => {});
+                navigator.serviceWorker.register('/sw.js').catch(() => { });
             });
         }
     </script>
@@ -66,13 +71,15 @@
     <div class="di-top-strip">
         <div class="di-top-strip-inner">
             <span class="di-top-region">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
                     <circle cx="12" cy="10" r="3"></circle>
                 </svg>
                 <span>छत्तीसगढ़</span>
                 @if(!empty($lastSyncedAt))
-                    <span class="hidden sm:inline" style="font-weight: 500; color: var(--di-muted);">· अपडेट {{ $lastSyncedAt }}</span>
+                    <span class="hidden sm:inline" style="font-weight: 500; color: var(--di-muted);">· अपडेट
+                        {{ $lastSyncedAt }}</span>
                 @endif
             </span>
             <span class="di-top-time" id="live-datetime"></span>
@@ -89,7 +96,8 @@
 
             <div class="di-header-actions">
                 <button type="button" id="savedOpenBtn" class="di-pill-btn" aria-label="सेव की गई ख़बरें">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"></path>
                     </svg>
                     <span class="hidden sm:inline">सेव</span>
@@ -107,20 +115,27 @@
                     <a href="{{ route('login') }}" class="di-pill-btn">लॉगिन</a>
                 @endauth
 
-                <button type="button" id="installPwaBtn" class="di-icon-btn" aria-label="ऐप इंस्टॉल करें" title="ऐप इंस्टॉल करें">
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <button type="button" id="installPwaBtn" class="di-icon-btn" aria-label="ऐप इंस्टॉल करें"
+                    title="ऐप इंस्टॉल करें">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                         <polyline points="7 10 12 15 17 10"></polyline>
                         <line x1="12" y1="15" x2="12" y2="3"></line>
                     </svg>
                 </button>
 
-                <button type="button" id="themeToggleBtn" class="di-icon-btn" aria-label="डार्क/लाइट मोड बदलें" title="डार्क/लाइट मोड बदलें">
-                    <svg class="di-sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <button type="button" id="themeToggleBtn" class="di-icon-btn" aria-label="डार्क/लाइट मोड बदलें"
+                    title="डार्क/लाइट मोड बदलें">
+                    <svg class="di-sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="12" cy="12" r="4"></circle>
-                        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+                        <path
+                            d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41">
+                        </path>
                     </svg>
-                    <svg class="di-moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg class="di-moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
                     </svg>
                 </button>
@@ -145,18 +160,18 @@
             </nav>
 
             <div class="di-filter-selects">
-                @if(isset($navDistricts) && $navDistricts->count() > 0)
-                    <select class="di-district-select" aria-label="जिला चुनें" style="width: 150px;"
-                        onchange="if (this.value) { window.location.href = this.value; } else { window.location.href = '{{ route('news.index') }}'; }">
-                        <option value="">सभी जिले</option>
-                        @foreach($navDistricts as $dist)
-                            <option value="{{ route('news.district', $dist->slug) }}"
-                                {{ isset($district) && $district->id === $dist->id ? 'selected' : '' }}>
-                                {{ $dist->name }}
-                            </option>
-                        @endforeach
-                    </select>
-                @endif
+                {{-- @if(isset($navDistricts) && $navDistricts->count() > 0)
+                <select class="di-district-select" aria-label="जिला चुनें" style="width: 150px;"
+                    onchange="if (this.value) { window.location.href = this.value; } else { window.location.href = '{{ route('news.index') }}'; }">
+                    <option value="">सभी जिले</option>
+                    @foreach($navDistricts as $dist)
+                    <option value="{{ route('news.district', $dist->slug) }}" {{ isset($district) && $district->id ===
+                        $dist->id ? 'selected' : '' }}>
+                        {{ $dist->name }}
+                    </option>
+                    @endforeach
+                </select>
+                @endif --}}
 
                 @if(isset($navSources) && $navSources->count() > 0)
                     <select class="di-district-select" aria-label="स्रोत चुनें" style="width: 160px;"
@@ -178,12 +193,13 @@
                 <input type="hidden" name="source" value="{{ request('source') }}">
             @endif
             <div class="di-search-wrap">
-                <svg class="di-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <svg class="di-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <circle cx="11" cy="11" r="8"></circle>
                     <path d="m21 21-4.3-4.3"></path>
                 </svg>
-                <input type="search" name="query" value="{{ request('query') }}"
-                    placeholder="हेडलाइन या विषय खोजें..." class="di-search-input" required>
+                <input type="search" name="query" value="{{ request('query') }}" placeholder="हेडलाइन या विषय खोजें..."
+                    class="di-search-input" required>
             </div>
             <button type="submit" class="di-search-btn">खोजें</button>
         </form>
@@ -197,8 +213,10 @@
         <div class="di-footer-inner">
             <div class="di-footer-grid">
                 <div>
-                    <div class="di-brand-title" style="font-size: 20px;">छत्तीसगढ़ न्यूज़<span class="di-brand-dot">.</span></div>
-                    <p style="margin: 8px 0 0; font-size: 13px; color: var(--di-muted); max-width: 320px; line-height: 1.65;">
+                    <div class="di-brand-title" style="font-size: 20px;">छत्तीसगढ़ न्यूज़<span
+                            class="di-brand-dot">.</span></div>
+                    <p
+                        style="margin: 8px 0 0; font-size: 13px; color: var(--di-muted); max-width: 320px; line-height: 1.65;">
                         छत्तीसगढ़ की प्रमुख ख़बरें, बिना किसी शोर या अनावश्यक विज्ञापनों के, एक साफ़ और तेज़ सूची में।
                     </p>
                 </div>
@@ -233,13 +251,16 @@
     </footer>
 
     <!-- Saved Headlines Modal -->
-    <div id="savedModalOverlay" class="di-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="savedModalTitle">
+    <div id="savedModalOverlay" class="di-modal-overlay" role="dialog" aria-modal="true"
+        aria-labelledby="savedModalTitle">
         <div class="di-modal">
             <div class="di-modal-header">
-                <h2 id="savedModalTitle" style="margin: 0; font-size: 16px; font-weight: 800; color: var(--di-text);">सेव की गई ख़बरें</h2>
+                <h2 id="savedModalTitle" style="margin: 0; font-size: 16px; font-weight: 800; color: var(--di-text);">
+                    सेव की गई ख़बरें</h2>
                 <div style="display: flex; align-items: center; gap: 8px;">
                     <button type="button" id="savedClearBtn" class="di-action-btn di-btn-danger">सभी हटाएं</button>
-                    <button type="button" id="savedCloseBtn" class="di-icon-btn" style="width: 32px; height: 32px;" aria-label="बंद करें">×</button>
+                    <button type="button" id="savedCloseBtn" class="di-icon-btn" style="width: 32px; height: 32px;"
+                        aria-label="बंद करें">×</button>
                 </div>
             </div>
             <div class="di-modal-body" id="savedModalBody"></div>
@@ -250,16 +271,20 @@
     <div id="pwaModalOverlay" class="di-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="pwaModalTitle">
         <div class="di-modal" style="max-width: 420px;">
             <div class="di-modal-header">
-                <h2 id="pwaModalTitle" style="margin: 0; font-size: 16px; font-weight: 800; color: var(--di-text);">ऐप इंस्टॉल करें</h2>
-                <button type="button" id="pwaCloseBtn" class="di-icon-btn" style="width: 32px; height: 32px;" aria-label="बंद करें">×</button>
+                <h2 id="pwaModalTitle" style="margin: 0; font-size: 16px; font-weight: 800; color: var(--di-text);">ऐप
+                    इंस्टॉल करें</h2>
+                <button type="button" id="pwaCloseBtn" class="di-icon-btn" style="width: 32px; height: 32px;"
+                    aria-label="बंद करें">×</button>
             </div>
-            <div class="di-modal-body" id="pwaModalBody" style="font-size: 13.5px; color: var(--di-text); line-height: 1.7;"></div>
+            <div class="di-modal-body" id="pwaModalBody"
+                style="font-size: 13.5px; color: var(--di-text); line-height: 1.7;"></div>
         </div>
     </div>
 
     <!-- Move to Top Button -->
     <button type="button" id="moveToTopBtn" class="di-move-top" aria-label="ऊपर जाएं">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
             <path d="m18 15-6-6-6 6"></path>
         </svg>
         <span>ऊपर</span>
@@ -327,7 +352,7 @@
         // Minimal share helper
         function shareArticle(title, url) {
             if (navigator.share) {
-                navigator.share({ title: title, url: url }).catch(() => {});
+                navigator.share({ title: title, url: url }).catch(() => { });
                 return;
             }
             if (navigator.clipboard) {
@@ -506,7 +531,7 @@
                     deferredInstallPrompt.prompt();
                     try {
                         await deferredInstallPrompt.userChoice;
-                    } catch {}
+                    } catch { }
                     deferredInstallPrompt = null;
                     return;
                 }
