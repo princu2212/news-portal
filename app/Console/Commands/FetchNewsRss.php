@@ -25,7 +25,7 @@ class FetchNewsRss extends Command
      *
      * @var string
      */
-    protected $description = 'Fetch news articles from RSS feeds and APIs of CMO Chhattisgarh, Jansampark DPR, IBC24, Vistaar News, and DPRCG';
+    protected $description = 'Fetch news articles from RSS feeds and APIs of CMO CG, Jansampark DPR, DPRCG, IBC24, Vistaar News, NDTV MPCG, Bansal News, INH News, Thiha CG, and Bhilai Times';
 
     /**
      * Execute the console command.
@@ -67,6 +67,36 @@ class FetchNewsRss extends Command
                 'url' => 'https://vistaarnews.com/feed',
                 'author' => 'Vistaar NEWS',
                 'default_source' => 'https://vistaarnews.com/'
+            ],
+            [
+                'name' => 'NDTV MPCG',
+                'url' => 'https://news.google.com/rss/search?q=site:mpcg.ndtv.in+when:7d&hl=hi&gl=IN&ceid=IN:hi',
+                'author' => 'NDTV MPCG',
+                'default_source' => 'https://mpcg.ndtv.in/'
+            ],
+            [
+                'name' => 'Bansal News',
+                'url' => 'https://bansalnews.com/feed',
+                'author' => 'Bansal News',
+                'default_source' => 'https://bansalnews.com/'
+            ],
+            [
+                'name' => 'INH News',
+                'url' => 'https://news.google.com/rss/search?q=site:inhnews.in+when:7d&hl=hi&gl=IN&ceid=IN:hi',
+                'author' => 'INH News',
+                'default_source' => 'https://www.inhnews.in/'
+            ],
+            [
+                'name' => 'Thiha CG',
+                'url' => 'https://thihacg.com/feed/',
+                'author' => 'Thiha CG',
+                'default_source' => 'https://thihacg.com/'
+            ],
+            [
+                'name' => 'Bhilai Times',
+                'url' => 'https://bhilaitimes.com/feed/',
+                'author' => 'Bhilai Times',
+                'default_source' => 'https://bhilaitimes.com/'
             ]
         ];
 
@@ -94,7 +124,7 @@ class FetchNewsRss extends Command
                 $response = Http::withHeaders([
                     'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
                     'Accept' => 'application/xml,text/xml,*/*',
-                ])->withoutVerifying()->timeout(15)->get($feed['url']);
+                ])->withoutVerifying()->timeout(25)->get($feed['url']);
 
                 if ($response->failed()) {
                     $this->error("Failed to fetch feed: HTTP Code " . $response->status());
